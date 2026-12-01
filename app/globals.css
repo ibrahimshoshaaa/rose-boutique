@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --color-maroon: #7d1330;
+  --color-maroon-dark: #5c0a20;
+  --color-maroon-deep: #4a0819;
+  --color-blush: #fbe4ec;
+  --color-blush-soft: #fbdce7;
+  --color-blush-light: #fdf2f5;
+  --color-footer: #2a0713;
+  --color-gold: #f5b301;
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-body: var(--font-poppins), "Poppins", Arial, Helvetica, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #ffffff;
+  color: #1c1c1c;
+  font-family: var(--font-body);
+}
+
+/* Thin elegant scrollbar for the mobile nav strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
