@@ -6,14 +6,20 @@ import type { Category, Product } from "@/lib/db";
 
 export default function ShopClient({
   products,
-  categories,
+  categories = [],
   initialQuery,
   initialCategory,
+  title = "Our Collection",
+  eyebrow = "Shop All",
+  hideFilters = false,
 }: {
   products: Product[];
-  categories: Category[];
+  categories?: Category[];
   initialQuery: string;
   initialCategory: string;
+  title?: string;
+  eyebrow?: string;
+  hideFilters?: boolean;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState(initialCategory);
@@ -29,31 +35,33 @@ export default function ShopClient({
 
   return (
     <>
-      <SectionHead eyebrow="Shop All" title="Our Collection" />
+      <SectionHead eyebrow={eyebrow} title={title} />
       <div className="mt-5 flex flex-col items-stretch gap-3 md:mt-6 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setCategory("all")}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition md:px-4 md:text-sm ${
-              category === "all" ? "bg-maroon text-white" : "bg-blush text-maroon hover:bg-blush/70"
-            }`}
-          >
-            All
-          </button>
-          {categories.map((c) => (
+        {!hideFilters && (
+          <div className="flex flex-wrap items-center gap-2">
             <button
-              key={c.id}
               type="button"
-              onClick={() => setCategory(c.slug)}
+              onClick={() => setCategory("all")}
               className={`rounded-full px-3 py-1.5 text-xs font-semibold transition md:px-4 md:text-sm ${
-                category === c.slug ? "bg-maroon text-white" : "bg-blush text-maroon hover:bg-blush/70"
+                category === "all" ? "bg-maroon text-white" : "bg-blush text-maroon hover:bg-blush/70"
               }`}
             >
-              {c.name}
+              All
             </button>
-          ))}
-        </div>
+            {categories.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setCategory(c.slug)}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition md:px-4 md:text-sm ${
+                  category === c.slug ? "bg-maroon text-white" : "bg-blush text-maroon hover:bg-blush/70"
+                }`}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+        )}
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
