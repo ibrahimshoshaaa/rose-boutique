@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "@/components/site";
 import { getProductBySlug, listProducts } from "@/lib/db";
@@ -17,18 +18,24 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+async function ProductContent({ slug }: { slug: string }) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
   const related = (await listProducts({ categorySlug: product.categorySlug ?? undefined })).filter(
     (p) => p.slug !== slug,
   ).slice(0, 3);
+  return <ProductDetail product={product} related={related} />;
+}
+
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   return (
     <div className="min-h-screen bg-white font-body">
       <SiteHeader active="Shop" />
       <main className="mx-auto max-w-6xl px-3 py-6 md:px-4 md:py-10">
-        <ProductDetail product={product} related={related} />
+        <Suspense fallback={<p className="py-16 text-center text-sm text-neutral-500">Loading product…</p>}>
+          <ProductContent slug={slug} />
+        </Suspense>
       </main>
       <SiteFooter />
     </div>
