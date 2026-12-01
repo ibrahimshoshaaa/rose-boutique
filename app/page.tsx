@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 /* ---------- data (copy + prices exactly as in the design) ---------- */
@@ -256,12 +256,25 @@ function SocialIcon({ name }: { name: string }) {
 export default function Home() {
   const [cartCount, setCartCount] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [email, setEmail] = useState("");
   const [subscribeMsg, setSubscribeMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /* Fixed desktop design (same as the Space preview): the page is laid out
+     at 1200px and scaled to fit narrower screens, instead of a stacked
+     mobile reflow. A fixed viewport width alone does not shrink-to-fit
+     (the browser keeps initial-scale=1), so scale it here. */
+  useEffect(() => {
+    const fit = () => {
+      const scale = Math.min(1, window.innerWidth / 1200);
+      document.documentElement.style.zoom = String(scale);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
 
   const filteredProducts = PRODUCTS.filter((p) =>
     p.name.toLowerCase().includes(query.trim().toLowerCase())
@@ -286,27 +299,24 @@ export default function Home() {
 
   return (
     <div id="home" className="min-h-screen bg-white font-body text-neutral-900">
-      {/* ---------- top strip ---------- */}
-      <div className="bg-blush-light px-4 py-1.5 text-center text-[11px] font-medium tracking-wide text-maroon">
-        <span className="inline-flex items-center gap-1.5">
-          <Icon name="truck" className="h-4 w-4" />
-          Free Shipping On Orders Over $50
-        </span>
-      </div>
-
-      {/* ---------- header ---------- */}
+      {/* ---------- header: same single row as the Space — free shipping, logo, icons ---------- */}
       <header className="sticky top-0 z-50 bg-white shadow-[0_1px_8px_rgba(125,19,48,0.08)]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <a href="#home" className="flex items-center gap-2 text-maroon">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+          <span className="inline-flex flex-1 items-center gap-1.5 text-[11px] font-medium tracking-wide text-maroon">
+            <Icon name="truck" className="h-4 w-4 shrink-0" />
+            Free Shipping On Orders Over $50
+          </span>
+
+          <a href="#home" className="flex flex-1 items-center justify-center gap-2 text-maroon">
             <RoseMark className="h-8 w-8" />
             <span className="font-display text-[22px] font-bold leading-none tracking-tight">
               Rose
-              <br className="sm:hidden" />
-              <span className="sm:ml-1">Boutique</span>
+              <br />
+              Boutique
             </span>
           </a>
 
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex flex-1 items-center justify-end gap-2">
             <button
               type="button"
               aria-label="Search"
@@ -318,7 +328,7 @@ export default function Home() {
             <button
               type="button"
               aria-label="Account"
-              className="hidden rounded-full p-2 text-neutral-700 transition hover:bg-blush hover:text-maroon sm:block"
+              className="rounded-full p-2 text-neutral-700 transition hover:bg-blush hover:text-maroon"
             >
               <Icon name="user" className="h-5 w-5" />
             </button>
@@ -333,14 +343,6 @@ export default function Home() {
                   {cartCount}
                 </span>
               )}
-            </button>
-            <button
-              type="button"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              onClick={() => setMenuOpen((v) => !v)}
-              className="rounded-full p-2 text-neutral-700 transition hover:bg-blush hover:text-maroon md:hidden"
-            >
-              <Icon name={menuOpen ? "close" : "menu"} className="h-5 w-5" />
             </button>
           </div>
         </div>
@@ -370,8 +372,8 @@ export default function Home() {
           </div>
         )}
 
-        {/* desktop nav */}
-        <nav className="hidden border-t border-blush/70 md:block">
+        {/* desktop nav — always visible, same as the Space */}
+        <nav className="border-t border-blush/70">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5">
             <ul className="flex items-center gap-6 text-sm font-medium">
               {NAV_LINKS.map((l) => (
@@ -398,48 +400,19 @@ export default function Home() {
           </div>
         </nav>
 
-        {/* mobile menu */}
-        {menuOpen && (
-          <nav className="border-t border-blush px-4 py-3 md:hidden">
-            <ul className="space-y-1 text-[15px] font-medium">
-              {NAV_LINKS.map((l) => (
-                <li key={l.label}>
-                  <a
-                    href={l.href}
-                    onClick={() => setMenuOpen(false)}
-                    className={
-                      l.active
-                        ? "block rounded-lg bg-maroon px-3 py-2 text-white"
-                        : "block rounded-lg px-3 py-2 text-neutral-700 hover:bg-blush"
-                    }
-                  >
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <a
-              href="#shop"
-              onClick={() => setMenuOpen(false)}
-              className="mt-3 flex items-center justify-center gap-1.5 rounded-full bg-maroon px-4 py-2.5 text-sm font-semibold text-white"
-            >
-              Shop Now <Icon name="arrow" className="h-4 w-4" />
-            </a>
-          </nav>
-        )}
       </header>
 
       {/* ---------- hero ---------- */}
       <section className="bg-blush">
-        <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-10 md:grid-cols-2 md:py-16">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 items-center gap-6 px-4 py-16">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.25em] text-maroon">
               FASHION • STYLE • YOU
             </p>
-            <h1 className="mt-3 font-display text-[52px] font-bold leading-[1.02] text-neutral-900">
-              Rose
+            <h1 className="mt-3 font-display text-[52px] font-bold leading-[1.02]">
+              <span className="text-maroon">Rose</span>
               <br />
-              Boutique
+              <span className="text-neutral-900">Boutique</span>
             </h1>
             <p className="mt-3 text-lg font-semibold text-neutral-900">
               Trendy Fashion, Timeless Style
@@ -455,7 +428,7 @@ export default function Home() {
               Shop the Collection <Icon name="arrow" className="h-4 w-4" />
             </a>
           </div>
-          <div className="mx-auto w-full max-w-[340px] md:max-w-[420px]">
+          <div className="w-full">
             <div className="overflow-hidden rounded-t-[999px] rounded-b-3xl bg-blush-soft">
               <Image
                 src="/images/hero_woman.jpg"
@@ -472,7 +445,7 @@ export default function Home() {
 
       {/* ---------- features strip ---------- */}
       <section className="border-b border-blush/70">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 divide-blush/70 px-4 py-5 sm:divide-x md:grid-cols-4">
+        <div className="mx-auto grid max-w-6xl grid-cols-4 divide-x divide-blush/70 px-4 py-5">
           {FEATURES.map((f) => (
             <div key={f.title} className="flex flex-col items-center gap-1 px-2 py-2 text-center">
               <Icon name={f.icon} className="h-6 w-6 text-maroon" />
@@ -491,7 +464,7 @@ export default function Home() {
           </p>
           <h2 className="mt-1 font-display text-[28px] font-bold">Explore Our Collection</h2>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        <div className="mt-6 grid grid-cols-4 gap-4">
           {CATEGORIES.map((c) => (
             <a key={c.name} href="#shop" className="group overflow-hidden rounded-2xl">
               <div className="relative">
@@ -561,7 +534,7 @@ export default function Home() {
             Try another search, for example “dress” or “polo”.
           </p>
         ) : (
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 md:grid-cols-3">
+          <div className="mt-6 grid grid-cols-3 gap-6">
             {filteredProducts.map((p) => (
               <article
                 key={p.id}
@@ -603,8 +576,8 @@ export default function Home() {
 
       {/* ---------- newsletter ---------- */}
       <section className="bg-maroon-deep">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 px-4 py-10 text-center sm:flex-row sm:text-left md:py-12">
-          <div className="hidden w-[70px] shrink-0 sm:block">
+        <div className="mx-auto flex max-w-6xl flex-row items-center gap-5 px-4 py-12 text-left">
+          <div className="w-[70px] shrink-0">
             <Image
               src="/images/rose_line.jpg"
               alt=""
@@ -639,7 +612,7 @@ export default function Home() {
             </div>
             {subscribeMsg && (
               <p
-                className={`mt-2 flex items-center justify-center gap-1.5 text-xs sm:justify-start ${
+                className={`mt-2 flex items-center justify-start gap-1.5 text-xs ${
                   subscribeMsg.ok ? "text-emerald-300" : "text-rose-300"
                 }`}
               >
@@ -658,7 +631,7 @@ export default function Home() {
             — Why Choose Rose Boutique? —
           </p>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="mt-6 grid grid-cols-4 gap-4">
           {WHY_CHOOSE.map((w) => (
             <div key={w.title} className="flex flex-col items-center gap-2 px-2 py-3 text-center">
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blush text-maroon">
@@ -680,7 +653,7 @@ export default function Home() {
 
       {/* ---------- men's fashion ---------- */}
       <section id="men" className="mx-auto max-w-6xl scroll-mt-28 px-4 pb-10">
-        <div className="grid items-center gap-6 overflow-hidden rounded-3xl bg-blush px-5 py-8 sm:grid-cols-2 sm:px-8">
+        <div className="grid grid-cols-2 items-center gap-6 overflow-hidden rounded-3xl bg-blush px-8 py-8">
           <div className="mx-auto w-full max-w-[300px] overflow-hidden rounded-2xl">
             <Image
               src="/images/mens_man.jpg"
@@ -690,7 +663,7 @@ export default function Home() {
               className="h-auto w-full object-cover"
             />
           </div>
-          <div className="text-center sm:text-left">
+          <div className="text-left">
             <p className="text-sm font-semibold text-maroon">Men&apos;s Fashion</p>
             <h2 className="mt-1 font-display text-[30px] font-bold leading-tight">
               Dress Better,
@@ -718,7 +691,7 @@ export default function Home() {
           </p>
           <h2 className="mt-1 font-display text-[26px] font-bold">Real Stories. Real Happiness.</h2>
         </div>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="mt-6 grid grid-cols-3 gap-4">
           {TESTIMONIALS.map((t) => (
             <figure
               key={t.name}
@@ -773,7 +746,7 @@ export default function Home() {
 
       {/* ---------- footer ---------- */}
       <footer id="contact" className="bg-footer text-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 md:grid-cols-4">
+        <div className="mx-auto grid max-w-6xl grid-cols-4 gap-8 px-4 py-10">
           <div>
             <a href="#home" className="flex items-center gap-2 text-white">
               <RoseMark className="h-9 w-9 text-[#e8a0b4]" />
@@ -828,7 +801,7 @@ export default function Home() {
           </div>
         </div>
         <div className="border-t border-white/10">
-          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-1 px-4 py-4 text-center text-xs text-white/50 sm:flex-row sm:text-left">
+          <div className="mx-auto flex max-w-6xl flex-row items-center justify-between gap-1 px-4 py-4 text-left text-xs text-white/50">
             <p>© 2025 Rose Boutique. All rights reserved.</p>
             <p className="inline-flex items-center gap-1">
               Designed with
